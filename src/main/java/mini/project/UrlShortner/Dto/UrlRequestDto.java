@@ -6,10 +6,10 @@ import lombok.*;
 import java.time.Instant;
 
 @Data
-public class UserRequestDto{
+public class UrlRequestDto {
 
     @NotNull(message = "The URL field cannot be blank")
-    private String OriginalURL;
+    private String originalURL;
 
     private Instant expiresAt;
 }

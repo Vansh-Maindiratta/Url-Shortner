@@ -5,8 +5,10 @@ import lombok.Data;
 import java.time.Instant;
 
 @Data
-public class UserResponseDto {
+public class UrlResponseDto {
     private String ShortenedURL;
 
     private Instant createdAt;
+
+    private Instant expiresAt;
 }

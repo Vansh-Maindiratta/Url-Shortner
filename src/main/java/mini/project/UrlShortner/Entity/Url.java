@@ -14,9 +14,9 @@ public class Url {
     private Long id;
 
     @Column(nullable = false, unique = true)
-    private String OriginalURL;
+    private String originalURL;
 
-    @Column(nullable = false, unique = true)
+    @Column(unique = true)
     private String ShortenedURL;
 
     private Boolean isActive;
