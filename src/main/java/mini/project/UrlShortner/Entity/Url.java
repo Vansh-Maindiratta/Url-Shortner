@@ -17,7 +17,7 @@ public class Url {
     private String originalURL;
 
     @Column(unique = true)
-    private String ShortenedURL;
+    private String shortenedURL;
 
     private Boolean isActive;
 

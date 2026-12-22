@@ -9,52 +9,73 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class UrlService {
     private UrlRepository urlRepository;
     private UrlReqDtoToEntity urlReqDtoToEntity;
     private EntityToUrlResDto entityToUrlResDto;
+    private RandomShortcodeGeneration randomShortcodeGeneration;
 
-    public UrlService(UrlRepository urlRepository, UrlReqDtoToEntity urlReqDtoToEntity, EntityToUrlResDto entityToUrlResDto) {
+    public UrlService(UrlRepository urlRepository, EntityToUrlResDto entityToUrlResDto,
+                      UrlReqDtoToEntity urlReqDtoToEntity, RandomShortcodeGeneration randomShortcodeGeneration) {
         this.urlRepository = urlRepository;
-        this.urlReqDtoToEntity = urlReqDtoToEntity;
         this.entityToUrlResDto = entityToUrlResDto;
+        this.urlReqDtoToEntity = urlReqDtoToEntity;
+        this.randomShortcodeGeneration = randomShortcodeGeneration;
     }
 
     @Transactional
     public UrlResponseDto addUser(UrlRequestDto urlRequestDto){
-        String random = UUID.randomUUID().toString()
-                                         .substring(0,8);
 
-        Url url = urlReqDtoToEntity.toEntity(urlRequestDto);
+        Optional<Url> available = urlRepository.findByOriginalURL(urlRequestDto.getOriginalURL());
+        if(available.isEmpty()){
+            Url url = urlReqDtoToEntity.toEntity(urlRequestDto);
+            Url savedUrl = urlRepository.save(url);
 
-        Url savedUrl = urlRepository.save(url);
+            Long id = savedUrl.getId();
+            String morseCode = randomShortcodeGeneration.randomString(8) + id;
+            String shortURL = morseCode;
+            url.setShortenedURL(shortURL);
+            urlRepository.save(url);
+            return entityToUrlResDto.toDto(url);
+        }
 
-        Long id = savedUrl.getId();
-        String morseUrl = random + id;
-        url.setShortenedURL(morseUrl);
-        urlRepository.save(url);
+        Url url = available.get();
+        url.setIsActive(true);
+        url.setExpiresAt(Instant.now().plus(10, ChronoUnit.DAYS));
+        return entityToUrlResDto.toDto(url);
+    }
+
+    @Transactional
+    public UrlResponseDto searchUrl(String originalUrl) {
+        Url url = urlRepository.findByOriginalURL(originalUrl)
+                .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                            "Resource Not found"
+                        )
+                );
 
         return entityToUrlResDto.toDto(url);
     }
 
-    public UrlResponseDto searchUrl(String originalUrl) {
-        Optional<Url> UrlData = urlRepository.findByOriginalURL(originalUrl);
+    @Transactional
+    public String redirectURL(String shortcode) {
+        Url url = urlRepository.findByShortenedURL(shortcode)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "URL Not Found"
+                ));
 
-        Url neededUrl = null;
-        if(UrlData.isPresent()){
-            neededUrl = UrlData.get();
-            UrlResponseDto urlResponseDto = new UrlResponseDto();
-            urlResponseDto.setShortenedURL(neededUrl.getShortenedURL());
-            urlResponseDto.setExpiresAt(neededUrl.getExpiresAt());
-            urlResponseDto.setCreatedAt(neededUrl.getCreatedAt());
-
-            return urlResponseDto;
-        }else{
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Not Found!!");
+        if(!url.getIsActive() || !url.getExpiresAt().isAfter(Instant.now())){
+            throw new ResponseStatusException(
+                    HttpStatus.GONE, "URL expired"
+            );
         }
+
+        return url.getOriginalURL();
+
     }
 }

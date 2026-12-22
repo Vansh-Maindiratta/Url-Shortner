@@ -6,7 +6,9 @@ import java.time.Instant;
 
 @Data
 public class UrlResponseDto {
-    private String ShortenedURL;
+    private String originalURL;
+
+    private String shortenedURL;
 
     private Instant createdAt;
 

@@ -8,8 +8,9 @@ import org.springframework.stereotype.Component;
 public class EntityToUrlResDto {
     public UrlResponseDto toDto(Url url){
         UrlResponseDto urlResponseDto = new UrlResponseDto();
+        urlResponseDto.setOriginalURL(url.getOriginalURL());
         urlResponseDto.setCreatedAt(url.getCreatedAt());
-        urlResponseDto.setShortenedURL(url.getShortenedURL());
+        urlResponseDto.setShortenedURL("http://localhost:8080/" + url.getShortenedURL());
         urlResponseDto.setExpiresAt(url.getExpiresAt());
         return urlResponseDto;
     }
