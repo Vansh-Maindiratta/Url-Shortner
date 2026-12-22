@@ -19,9 +19,14 @@ public class Url {
     @Column(unique = true)
     private String shortenedURL;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(nullable = false, name = "User_ID")
+    private User user;
+
     private Boolean isActive;
 
     private Instant createdAt;
 
     private Instant expiresAt;
+
 }
