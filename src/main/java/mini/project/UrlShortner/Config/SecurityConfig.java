@@ -39,6 +39,11 @@ public class SecurityConfig{
                                 "/api/auth/login"
                         ).permitAll()
 
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/{shortcode}"
+                        ).permitAll()
+
                         .anyRequest().authenticated()
                 )
 

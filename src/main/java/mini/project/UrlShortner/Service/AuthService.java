@@ -52,7 +52,7 @@ public class AuthService {
     public TokenResponseDto login(LoginRequestDto request) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.getUsername(),
+                        request.getUserName(),
                         request.getPassword()
                 )
         );
