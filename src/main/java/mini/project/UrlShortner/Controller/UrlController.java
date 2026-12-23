@@ -6,6 +6,8 @@ import mini.project.UrlShortner.Dto.UrlResponseDto;
 import mini.project.UrlShortner.Service.UrlService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -42,5 +44,15 @@ public class UrlController {
     public ResponseEntity<UrlResponseDto> aboutURL(@Valid @RequestBody UrlRequestDto urlRequestDto){
         UrlResponseDto urlResponseDto = urlService.searchUrl(urlRequestDto.getOriginalURL());
         return new ResponseEntity<>(urlResponseDto, HttpStatus.OK);
+    }
+
+    @DeleteMapping("/api/urls/{id}")
+    public ResponseEntity<Void> deleteUrl(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        urlService.deleteUrl(id, jwt.getSubject());
+
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,7 +1,9 @@
 package mini.project.UrlShortner.Controller;
 
 import jakarta.validation.Valid;
+import mini.project.UrlShortner.Dto.LoginRequestDto;
 import mini.project.UrlShortner.Dto.RegisterRequestDto;
+import mini.project.UrlShortner.Dto.TokenResponseDto;
 import mini.project.UrlShortner.Service.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,4 +30,13 @@ public class AuthController{
                 .status(HttpStatus.CREATED)
                 .body("User Registered Successfully");
     }
+
+    @PostMapping("/login")
+    public ResponseEntity<TokenResponseDto> login(@Valid @RequestBody LoginRequestDto request){
+        TokenResponseDto response = authService.login(request);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(response);
+    }
+
+
 }

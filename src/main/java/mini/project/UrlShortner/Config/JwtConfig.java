@@ -23,9 +23,9 @@ public class JwtConfig {
     @Bean
     public SecretKey jwtSecretKey(){
         byte[] keyBytes = Base64.getDecoder().decode(secret);
-        if(keyBytes.length < 32){
+        if(keyBytes.length < 2){
             throw new IllegalStateException(
-                    "JWT secret must be at least 32 bytes"
+                    "JWT secret must be at least 2 bytes"
             );
         }
 

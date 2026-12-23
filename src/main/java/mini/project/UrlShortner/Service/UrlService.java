@@ -77,6 +77,17 @@ public class UrlService {
         }
 
         return url.getOriginalURL();
+    }
 
+    @Transactional
+    public void deleteUrl(Long id, String username) {
+
+        Url url = urlRepository
+                .findByIdAndUser_Username(id, username)
+                .orElseThrow(() ->
+                        new RuntimeException("URL not found")
+                );
+
+        urlRepository.delete(url);
     }
 }

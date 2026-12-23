@@ -11,4 +11,6 @@ public interface UrlRepository extends JpaRepository<Url, Long> {
     Optional<Url> findByShortenedURL(String shortcode);
 
     Optional<Url> findByOriginalURL(String originalUrl);
+
+    Optional<Url> findByIdAndUser_Username(Long id,String username);
 }
